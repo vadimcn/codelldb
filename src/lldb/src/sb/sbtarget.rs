@@ -128,6 +128,15 @@ impl SBTarget {
             })
         })
     }
+    pub fn breakpoint_create_by_names<const N: usize>(&self, names: [&CStr; N]) -> SBBreakpoint {
+        let ptrs = names.map(CStr::as_ptr);
+        let names = ptrs.as_ptr();
+        let num_names = N as u32;
+        cpp!(unsafe [self as "SBTarget*", names as "const char**", num_names as "uint32_t"] -> SBBreakpoint as "SBBreakpoint" {
+            SBFileSpecList empty_list;
+            return self->BreakpointCreateByNames(names, num_names, eFunctionNameTypeAuto, empty_list, empty_list);
+        })
+    }
     pub fn breakpoint_create_by_regex(&self, regex: &str) -> SBBreakpoint {
         with_cstr(regex, |regex| {
             cpp!(unsafe [self as "SBTarget*", regex as "const char*"] -> SBBreakpoint as "SBBreakpoint" {

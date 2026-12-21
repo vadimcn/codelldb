@@ -53,4 +53,7 @@ fn test_parse_hit_condition() {
     assert_matches!(parse_hit_condition("<"), Err(_));
     assert_matches!(parse_hit_condition("=AA"), Err(_));
     assert_matches!(parse_hit_condition("XYZ"), Err(_));
+    assert_matches!(parse_hit_condition("4294967295"), Ok(HitCondition::GE(4294967295)));
+    assert_matches!(parse_hit_condition("4294967296"), Err(_));
+    assert_matches!(parse_hit_condition(">= 4294967296"), Err(_));
 }

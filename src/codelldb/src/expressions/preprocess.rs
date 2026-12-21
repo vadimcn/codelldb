@@ -163,3 +163,13 @@ fn test_python_expr() {
         test_pair(expr, expected, &preprocess_python_expr);
     }
 }
+
+#[test]
+fn test_simple_expr_tuple_index_range() {
+    assert_eq!(
+        preprocess_simple_expr("foo.4294967295").unwrap(),
+        "__eval('foo').__getattr__('4294967295')"
+    );
+    assert!(preprocess_simple_expr("foo.4294967296").is_err());
+    assert!(preprocess_simple_expr("foo.4294967296 == 1").is_err());
+}

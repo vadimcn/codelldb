@@ -88,6 +88,8 @@ fn test_expression_format() {
     assert_matches!(get_expression_format("foo,x[42]"), Ok(("foo", FormatSpec{ format:Some(lldb::Format::Hex), array: Some(42), })));
     assert_matches!(get_expression_format("foo, x"), Ok(("foo, x", FormatSpec::NONE)));
     assert_matches!(get_expression_format("foo,x [42]"), Ok(("foo,x [42]", FormatSpec::NONE)));
+    assert_matches!(get_expression_format("foo,[4294967295]"), Ok(("foo", FormatSpec{ format: None, array: Some(4294967295) })));
+    assert_matches!(get_expression_format("foo,[4294967296]"), Ok(("foo,[4294967296]", FormatSpec::NONE)));
 
     assert_matches!(get_expression_format("foo,Z"), Err(_));
 }

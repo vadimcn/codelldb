@@ -4,6 +4,7 @@ use adapter_protocol::Expressions;
 pub mod prelude {
     use nom::{
         character::complete::{digit1, space0},
+        combinator::map_res,
         error::ParseError,
         sequence::delimited,
         AsChar, Input, Parser,
@@ -26,8 +27,7 @@ pub mod prelude {
     }
 
     pub fn unsigned(input: Span) -> IResult<Span, u32> {
-        let (rest, s) = digit1(input)?;
-        Ok((rest, parse_int::parse::<u32>(s).unwrap()))
+        map_res(digit1, parse_int::parse::<u32>).parse(input)
     }
 
     #[cfg(test)]
@@ -105,4 +105,21 @@ fn get_expression_type<'a>(expr: &'a str, default_type: Expressions) -> (&'a str
     } else {
         (expr, default_type)
     }
+}
+
+#[test]
+fn test_prepare_with_format_out_of_range() {
+    assert_matches!(
+        prepare_with_format("foo,[4294967295]", Expressions::Simple),
+        Ok((
+            PreparedExpression::Simple(_),
+            FormatSpec {
+                format: None,
+                array: Some(4294967295)
+            }
+        ))
+    );
+    assert_matches!(prepare_with_format("foo.4294967295", Expressions::Simple), Ok(_));
+    assert_matches!(prepare_with_format("foo,[4294967296]", Expressions::Simple), Err(_));
+    assert_matches!(prepare_with_format("foo.4294967296", Expressions::Simple), Err(_));
 }

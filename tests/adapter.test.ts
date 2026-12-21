@@ -566,6 +566,25 @@ function generateSuite(triple: string) {
                 await ds.compareVariables(localsRef, { i: 5 });
             });
 
+            test('logpoint with invalid expression', async function () {
+                let bpLine = findMarker(debuggeeTypes, '#BP3');
+                let logOutput = new Promise<string>(resolve => {
+                    ds.addListener('output', (event: any) => {
+                        if (event.body.output.startsWith('i='))
+                            resolve(event.body.output);
+                    });
+                });
+                let terminatedAsync = ds.waitForEvent('terminated');
+                await ds.launch({ name: this.test.title, program: debuggee, args: ['vars'] }, async () => {
+                    await ds.setBreakpointsRequest({
+                        source: { path: debuggeeTypes },
+                        breakpoints: [{ line: bpLine, logMessage: 'i={i} bad={i:?}' }],
+                    });
+                });
+                assert.match(await logOutput, /^i=0 bad=\{Error: Syntax error: i:\?\n/);
+                await terminatedAsync;
+            });
+
             test('disassembly', async function () {
                 if (triple.endsWith('pc-windows-msvc')) this.skip(); // With MSVC, we can't suppress debug info per-file.
 

@@ -760,7 +760,7 @@ impl DebugSession {
         }
 
         replace_logpoint_expressions(&log_message, |expr| {
-            let (pp_expr, format_spec) = expressions::prepare_with_format(expr, self.default_expr_type).unwrap();
+            let (pp_expr, format_spec) = expressions::prepare_with_format(expr, self.default_expr_type)?;
             let sbval = self.evaluate_expr_in_frame(&pp_expr, Some(frame))?;
             let sbval = self.apply_format_spec(sbval, &format_spec)?;
             let str_val = self.get_var_summary(&sbval, false);
